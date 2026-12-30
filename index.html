@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Namamu — Tautan Resmi</title>
+<title>Jettcxe — Tautan Resmi</title>
 <meta name="claude:search" content="Halaman link-in-bio bertema gelap hijau dengan tombol tip, pencarian, filter kategori, dan daftar tautan sosial media. Mirip Linktree.">
 <style>
 :root{--aksen:#ff6a2b;--bg:#0b0405}
@@ -67,8 +67,8 @@ header p{color:#f1ded8}
 <script>
 // Isi dari dashboard Supabase. Kedua nilai ini memang boleh terlihat publik.
 // JANGAN PERNAH menaruh "secret key" / "service_role" di sini.
-const SB_URL = "";   // contoh: "https://abcd.supabase.co"
-const SB_KEY = "";   // publishable key (atau anon key)
+const SB_URL = "https://yykdtnpqvyvwimlzawmv.supabase.co";   // contoh: "https://abcd.supabase.co"
+const SB_KEY = "sb_publishable_of62RnEnqmsRDmNBERNCNQ_Gpvp4mYn";   // publishable key (atau anon key)
 
 // ===== EDIT FILE INI SAJA =====
 // - Ubah hanya tulisan di dalam tanda kutip "..."
@@ -77,18 +77,18 @@ const SB_KEY = "";   // publishable key (atau anon key)
 // - Setiap baris dipisahkan koma
 // - Kategori: "Support", "Event", atau "Komunitas"
 const PROFIL = {
-  nama: "Namamu",
-  bio: "Makasih guys, sehat-sehat orang baik",
+  nama: "Jettcxe",
+  bio: "Terima Kasih Sudah Support Cex!",
   foto: "ya",
-  tip: "https://sociabuzz.com/"
+  tip: "https://sociabuzz.com/jettcxe/tribe"
 };
 const TAUTAN = [
   // [judul, alamat, kategori, ikon]
-  ["SOCIABUZZ", "https://sociabuzz.com/", "Support",   "SB"],
-  ["TIKTOK",    "https://tiktok.com/",    "Event",    "♪"],
-  ["YOUTUBE",   "https://youtube.com/",   "Event",    "▶"],
-  ["GRUP WA",   "https://whatsapp.com/",  "Komunitas", "WA"],
-  ["SERVER DC", "https://discord.com/",   "Komunitas", "DC"]
+  ["SOCIABUZZ JETTCXE", "https://sociabuzz.com/jettcxe/tribe", "Support", "SB"],
+  ["BALAP SPESIAL RAMADHAN", "https://chat.whatsapp.com/GbaFEj1VqzU06Fuy4xFiqZ?s=cl&p=a&iam=2", "Event", "★"],
+  ["TIKTOK JETTCXE", "https://www.tiktok.com/@jettcxev2", "Komunitas", "♪"],
+  ["SALURAN WA JETTCXE", "https://whatsapp.com/channel/0029VbBjuimCHDyuX9oAhj3v", "Komunitas", "WA"],
+  ["CHAT WHATSAPP", "https://wa.me/62895386201893", "Komunitas", "☎"]
 ];
 </script>
 <script>
@@ -107,7 +107,7 @@ function tampil() {
     const a = document.createElement("a");
     a.className = "link"; a.href = url; a.target = "_blank"; a.rel = "noopener";
     const i = document.createElement("i"), s = document.createElement("span");
-    i.textContent = ikon; s.textContent = j + " " + PROFIL.nama.toUpperCase();
+    i.textContent = ikon; s.textContent = j;
     a.append(i, s, "›");
     return a;
   }));

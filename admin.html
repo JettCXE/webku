@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Dashboard Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0405;color:#fff;font-family:system-ui,sans-serif}
+main{max-width:480px;margin:0 auto;padding:20px}
+input,select,button{width:100%;font:inherit;font-size:16px;padding:12px;margin-top:8px;border-radius:10px;border:1px solid #5a2418;background:#14080a;color:#fff}
+button{background:#ff6a2b;color:#160603;border:0;font-weight:700}
+fieldset{border:1px solid #5a2418;border-radius:14px;margin:14px 0 0;padding:6px 12px 12px}
+.baris{display:flex;gap:8px}
+.baris button{background:#2a1210;color:#fff}
+#pesan{color:#ffb08f;min-height:1.4em}
+</style>
+</head>
+<body>
+<main>
+<h1>Dashboard Admin</h1>
+<p id="pesan" role="status"></p>
+<form id="masuk">
+  <input id="email" type="email" placeholder="Email" autocomplete="username" required>
+  <input id="sandi" type="password" placeholder="Password" autocomplete="current-password" required>
+  <button>Masuk</button>
+</form>
+<form id="editor" hidden>
+  <input id="nama" placeholder="Nama" aria-label="Nama" required>
+  <input id="bio" placeholder="Bio" aria-label="Bio">
+  <input id="tip" type="url" placeholder="Link Tip Stream (https://...)" aria-label="Link tip">
+  <div id="daftar"></div>
+  <button type="button" id="tambah">+ Tambah tautan / event</button>
+  <button>Simpan</button>
+</form>
+</main>
+<script>
+// Isi dari dashboard Supabase. Kedua nilai ini memang boleh terlihat publik.
+// JANGAN PERNAH menaruh "secret key" / "service_role" di sini.
+const SB_URL = "";   // contoh: "https://abcd.supabase.co"
+const SB_KEY = "";   // publishable key (atau anon key)
+
+// ===== EDIT FILE INI SAJA =====
+// - Ubah hanya tulisan di dalam tanda kutip "..."
+// - Tambah tautan: salin satu baris [ ... ], lalu tempel di bawahnya
+// - Hapus tautan: hapus satu baris
+// - Setiap baris dipisahkan koma
+// - Kategori: "Support", "Event", atau "Komunitas"
+const PROFIL = {
+  nama: "Namamu",
+  bio: "Makasih guys, sehat-sehat orang baik",
+  foto: "ya",
+  tip: "https://sociabuzz.com/"
+};
+const TAUTAN = [
+  // [judul, alamat, kategori, ikon]
+  ["SOCIABUZZ", "https://sociabuzz.com/", "Support",   "SB"],
+  ["TIKTOK",    "https://tiktok.com/",    "Event",    "♪"],
+  ["YOUTUBE",   "https://youtube.com/",   "Event",    "▶"],
+  ["GRUP WA",   "https://whatsapp.com/",  "Komunitas", "WA"],
+  ["SERVER DC", "https://discord.com/",   "Komunitas", "DC"]
+];
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const pesan = t => $("pesan").textContent = t;
+let token = "";
+
+async function api(path, opsi = {}) {
+  const head = { apikey: SB_KEY, "Content-Type": "application/json", ...opsi.headers };
+  if (token) head.Authorization = "Bearer " + token;
+  const r = await fetch(SB_URL + path, { ...opsi, headers: head });
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error_description || d.msg || d.message || r.status);
+  return d;
+}
+
+function baris([judul = "", url = "", kat = "Event", ikon = "★"] = []) {
+  const f = document.createElement("fieldset");
+  const buat = (nilai, label, tipe = "text") => {
+    const i = document.createElement("input");
+    i.type = tipe; i.value = nilai; i.placeholder = label; i.setAttribute("aria-label", label); i.required = true;
+    return i;
+  };
+  const s = document.createElement("select");
+  s.setAttribute("aria-label", "Kategori");
+  ["Support", "Event", "Komunitas"].forEach(k => s.add(new Option(k, k)));
+  s.value = kat;
+  const aksi = document.createElement("div");
+  aksi.className = "baris";
+  const tombol = (teks, fn) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = teks; b.onclick = fn; aksi.append(b);
+  };
+  tombol("↑ Naik", () => f.previousElementSibling?.before(f));
+  tombol("↓ Turun", () => f.nextElementSibling?.after(f));
+  tombol("Hapus", () => f.remove());
+  f.append(buat(judul, "Judul"), buat(url, "Link (https://...)", "url"), s, buat(ikon, "Ikon (1-2 huruf)"), aksi);
+  $("daftar").append(f);
+}
+
+$("masuk").onsubmit = async e => {
+  e.preventDefault();
+  if (!SB_URL || !SB_KEY) return pesan("config.js belum diisi.");
+  pesan("Memeriksa...");
+  try {
+    token = "";
+    const d = await api("/auth/v1/token?grant_type=password", { method: "POST",
+      body: JSON.stringify({ email: $("email").value, password: $("sandi").value }) });
+    token = d.access_token;
+    const [row] = await api("/rest/v1/situs?id=eq.1&select=isi");
+    const isi = row.isi;
+    const p = isi.profil || PROFIL;
+    $("nama").value = p.nama; $("bio").value = p.bio; $("tip").value = p.tip;
+    $("daftar").replaceChildren();
+    (isi.tautan || TAUTAN).forEach(baris);
+    $("masuk").hidden = true; $("editor").hidden = false;
+    pesan("");
+  } catch (err) { pesan("Gagal masuk: " + err.message); }
+};
+
+$("tambah").onclick = () => baris();
+
+$("editor").onsubmit = async e => {
+  e.preventDefault();
+  const tautan = [...$("daftar").children].map(f => [...f.querySelectorAll("input,select")].map(x => x.value.trim()));
+  if (tautan.some(t => !/^https?:\/\//i.test(t[1]))) return pesan("Semua link harus diawali https://");
+  const isi = { profil: { nama: $("nama").value.trim(), bio: $("bio").value.trim(), tip: $("tip").value.trim() }, tautan };
+  pesan("Menyimpan...");
+  try {
+    const hasil = await api("/rest/v1/situs?id=eq.1", { method: "PATCH",
+      headers: { Prefer: "return=representation" }, body: JSON.stringify({ isi }) });
+    pesan(hasil.length ? "Tersimpan ✔" : "Gagal: akun ini bukan admin.");
+  } catch (err) { pesan("Gagal menyimpan: " + err.message + " (coba muat ulang lalu masuk lagi)"); }
+};
+</script>
+</body>
+</html>
